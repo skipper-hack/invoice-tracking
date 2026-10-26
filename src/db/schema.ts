@@ -80,3 +80,28 @@ export const invoiceItems = sqliteTable(
     check("invoice_items_unit_price_check", sql`${table.unitPriceCents} >= 0`),
   ],
 );
+
+export const PAYMENT_METHODS = ["Bank transfer", "Card", "Cash", "Check", "Other"] as const;
+
+export const invoicePayments = sqliteTable(
+  "invoice_payments",
+  {
+    id: text("id").primaryKey(),
+    invoiceId: integer("invoice_id")
+      .notNull()
+      .references(() => invoices.id, { onDelete: "cascade" }),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull(),
+    receivedOn: text("received_on").notNull(),
+    method: text("method", { enum: PAYMENT_METHODS }).notNull(),
+    reference: text("reference").notNull().default(""),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    voidedAt: integer("voided_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [
+    index("invoice_payments_invoice_id_idx").on(table.invoiceId),
+    check("invoice_payments_amount_check", sql`${table.amountCents} > 0`),
+  ],
+);

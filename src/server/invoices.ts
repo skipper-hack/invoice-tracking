@@ -1,6 +1,6 @@
-import { asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db";
-import { invoiceItems, invoices, type InvoiceStatus } from "@/db/schema";
+import { invoiceItems, invoicePayments, invoices, type InvoiceStatus } from "@/db/schema";
 import { addDaysIso, todayIso } from "@/lib/dates";
 import { invoiceNumberBase, nextInvoiceNumber } from "@/lib/invoice-number";
 import { sumLineAmounts } from "@/lib/money";
@@ -10,9 +10,15 @@ import { getSettings } from "./settings";
 export type Invoice = typeof invoices.$inferSelect;
 export type InvoiceItem = typeof invoiceItems.$inferSelect;
 export type InvoiceWithItems = Invoice & { items: InvoiceItem[]; totalCents: number };
-export type InvoiceListItem = Invoice & { itemCount: number; totalCents: number };
+export type InvoiceListItem = Invoice & { itemCount: number; totalCents: number; paidCents: number };
 
-export type InvoiceErrorCode = "NOT_FOUND" | "NOT_DRAFT" | "NOT_POSTED" | "NO_ITEMS";
+export type InvoiceErrorCode =
+  | "NOT_FOUND"
+  | "NOT_DRAFT"
+  | "NOT_POSTED"
+  | "NO_ITEMS"
+  | "HAS_PAYMENTS"
+  | "INVALID_PAYMENT";
 
 /** A business-rule violation whose message is safe to show to the user. */
 export class InvoiceError extends Error {
@@ -75,9 +81,29 @@ export function listInvoices(
     itemsByInvoice.set(item.invoiceId, list);
   }
 
+  const paidByInvoice = new Map(
+    db.select({
+      invoiceId: invoicePayments.invoiceId,
+      paidCents: sql<number>`sum(${invoicePayments.amountCents})`,
+    })
+      .from(invoicePayments)
+      .where(and(
+        isNull(invoicePayments.voidedAt),
+        inArray(invoicePayments.invoiceId, rows.map((row) => row.id)),
+      ))
+      .groupBy(invoicePayments.invoiceId)
+      .all()
+      .map(({ invoiceId, paidCents }) => [invoiceId, paidCents]),
+  );
+
   return rows.map((row) => {
     const rowItems = itemsByInvoice.get(row.id) ?? [];
-    return { ...row, itemCount: rowItems.length, totalCents: sumLineAmounts(rowItems) };
+    return {
+      ...row,
+      itemCount: rowItems.length,
+      totalCents: sumLineAmounts(rowItems),
+      paidCents: paidByInvoice.get(row.id) ?? 0,
+    };
   });
 }
 
@@ -166,10 +192,18 @@ export function postInvoice(id: number, db: Db = getDb()): string {
 
 /** Unlocks a posted invoice for corrections; its number is kept. */
 export function resetInvoiceToDraft(id: number, db: Db = getDb()): void {
-  if (requireStatus(db, id) !== "posted") {
-    throw new InvoiceError("Only posted invoices can be reset to draft", "NOT_POSTED");
-  }
-  db.update(invoices).set({ status: "draft", postedAt: null }).where(eq(invoices.id, id)).run();
+  db.transaction((tx) => {
+    if (requireStatus(tx, id) !== "posted") {
+      throw new InvoiceError("Only posted invoices can be reset to draft", "NOT_POSTED");
+    }
+    const payment = tx.select({ id: invoicePayments.id }).from(invoicePayments)
+      .where(and(eq(invoicePayments.invoiceId, id), isNull(invoicePayments.voidedAt)))
+      .get();
+    if (payment) {
+      throw new InvoiceError("An invoice with recorded payments cannot be reset to draft.", "HAS_PAYMENTS");
+    }
+    tx.update(invoices).set({ status: "draft", postedAt: null }).where(eq(invoices.id, id)).run();
+  }, { behavior: "immediate" });
 }
 
 /** Copies an invoice into a new draft dated today. */

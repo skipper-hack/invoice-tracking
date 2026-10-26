@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { routes } from "@/lib/routes";
-import { invoiceFormSchema, toFieldErrors, type InvoiceFormValues } from "@/lib/validation";
+import { invoiceFormSchema, paymentFormSchema, toFieldErrors, type InvoiceFormValues } from "@/lib/validation";
 import {
   createInvoice,
   deleteInvoice,
@@ -14,6 +15,7 @@ import {
   resetInvoiceToDraft,
   updateInvoice,
 } from "@/server/invoices";
+import { recordPayment, voidPayment } from "@/server/payments";
 
 // Server Actions are public POST endpoints: every argument is untrusted input.
 
@@ -96,4 +98,27 @@ export async function deleteInvoiceAction(id: number): Promise<ActionResult> {
   if ("error" in outcome) return outcome.error;
   revalidateInvoice(id);
   redirect(routes.invoices);
+}
+
+export async function recordPaymentAction(id: number, values: unknown): Promise<ActionResult> {
+  if (!isValidId(id)) return INVALID_ID;
+  const parsed = paymentFormSchema.safeParse(values);
+  if (!parsed.success) {
+    return { ok: false, message: "Check the payment details.", fieldErrors: toFieldErrors(parsed.error) };
+  }
+
+  const outcome = attempt(() => recordPayment(id, parsed.data));
+  if ("error" in outcome) return outcome.error;
+  revalidateInvoice(id);
+  return { ok: true, message: "Payment recorded." };
+}
+
+export async function voidPaymentAction(id: number, paymentId: string): Promise<ActionResult> {
+  if (!isValidId(id)) return INVALID_ID;
+  if (!z.uuid().safeParse(paymentId).success) return { ok: false, message: "Invalid payment." };
+
+  const outcome = attempt(() => voidPayment(id, paymentId));
+  if ("error" in outcome) return outcome.error;
+  revalidateInvoice(id);
+  return { ok: true, message: "Payment voided. The balance has been updated." };
 }

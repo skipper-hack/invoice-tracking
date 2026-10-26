@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAYMENT_METHODS } from "@/db/schema";
 import { isSupportedCurrency } from "./currencies";
 import { parseMoneyToCents, parseQuantity } from "./money";
 
@@ -97,6 +98,23 @@ export type InvoiceFormValues = z.input<typeof invoiceFormSchema>;
 export type InvoiceItemFormValues = InvoiceFormValues["items"][number];
 /** Validated invoice ready to be stored. */
 export type InvoiceInput = z.output<typeof invoiceFormSchema>;
+
+export const paymentFormSchema = z.object({
+  id: z.uuid(),
+  amount: z.string().transform((value, ctx) => {
+    const cents = parseMoneyToCents(value);
+    if (cents === null || cents <= 0) {
+      ctx.addIssue({ code: "custom", message: "Enter an amount above zero, using up to two decimals." });
+      return z.NEVER;
+    }
+    return cents;
+  }),
+  receivedOn: z.iso.date("Enter a valid payment date."),
+  method: z.enum(PAYMENT_METHODS),
+  reference: optionalText(160),
+});
+
+export type PaymentInput = z.output<typeof paymentFormSchema>;
 
 /** Settings form text fields; the signature file is validated separately. */
 export const settingsFormSchema = z.object({
