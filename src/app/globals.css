@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --color-brand: #2257b2;
+  --color-brand-hover: #19478f;
+  --color-brand-ink: #1b478e;
+  --color-brand-soft: #eaf1ff;
+  --color-zinc-50: #f5f7fb;
+  --color-zinc-100: #edf1f7;
+  --color-zinc-200: #dce4ef;
+  --color-zinc-300: #c1ccdc;
+  --color-zinc-400: #64748b;
+  --color-zinc-500: #53637b;
+  --color-zinc-600: #475872;
+  --color-zinc-700: #3a4b64;
+  --color-zinc-800: #243650;
+  --color-zinc-900: #162640;
+}
+
+::selection {
+  color: #162640;
+  background: #dbe8ff;
+}
+
+:is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid #2257b2;
+  outline-offset: 3px;
 }

@@ -40,10 +40,12 @@ const PENDING_LABELS: Record<ActionName, string> = {
 export function InvoiceActions({
   invoiceId,
   status,
+  canReset,
   children,
 }: {
   invoiceId: number;
   status: InvoiceStatus;
+  canReset: boolean;
   children?: ReactNode;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -109,11 +111,11 @@ export function InvoiceActions({
                   Post invoice
                 </Button>
               </>
-            ) : (
+            ) : canReset ? (
               <Button variant="secondary" disabled={isPending} onClick={() => request("reset")}>
                 Reset to draft
               </Button>
-            )}
+            ) : null}
           </>
         )}
       </div>

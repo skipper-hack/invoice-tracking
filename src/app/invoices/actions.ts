@@ -38,6 +38,7 @@ function attempt<T>(operation: () => T): { value: T } | { error: ActionResult } 
 function revalidateInvoice(id: number): void {
   revalidatePath(routes.invoices);
   revalidatePath(routes.invoice(id));
+  revalidatePath(routes.payments);
 }
 
 /** Creates (invoiceId = null) or updates a draft, then opens its detail page. */

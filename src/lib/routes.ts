@@ -3,6 +3,7 @@ export const routes = {
   newInvoice: "/invoices/new",
   invoice: (id: number) => `/invoices/${id}`,
   editInvoice: (id: number) => `/invoices/${id}/edit`,
+  payments: "/payments",
   settings: "/settings",
   /** PDF endpoint. `version` busts browser caches after edits; `download` forces a file download. */
   invoicePdf: (id: number, options: { download?: boolean; version?: string | number } = {}) => {

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import type { InvoiceStatus } from "@/db/schema";
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
@@ -10,10 +9,10 @@ type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 type ButtonSize = "sm" | "md";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-zinc-900 text-white hover:bg-zinc-700",
+  primary: "bg-brand text-white hover:bg-brand-hover",
   secondary: "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100",
   danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
   ghost: "text-zinc-700 hover:bg-zinc-100",
@@ -54,7 +53,7 @@ export function ButtonLink({
 }
 
 const controlClasses =
-  "block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 shadow-xs placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900 disabled:bg-zinc-50 disabled:text-zinc-500 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500";
+  "block min-h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 caret-brand placeholder:text-zinc-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-zinc-50 disabled:text-zinc-500 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(controlClasses, className)} {...props} />;
@@ -84,6 +83,7 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
+  const messageId = htmlFor ? `${htmlFor}-description` : undefined;
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-zinc-800">
@@ -91,9 +91,9 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p className="text-sm text-red-600">{error}</p>
+        <p id={messageId} className="text-sm text-red-700">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-zinc-500">{hint}</p>
+        <p id={messageId} className="text-xs text-zinc-500">{hint}</p>
       ) : null}
     </div>
   );
@@ -102,7 +102,7 @@ export function Field({
 export function Card({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={cn("rounded-lg border border-zinc-200 bg-white p-5 shadow-xs sm:p-6", className)}
+      className={cn("rounded-xl border border-zinc-200 bg-white p-5 sm:p-6", className)}
       {...props}
     />
   );
@@ -122,29 +122,13 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-        {description ? <div className="mt-1 text-sm text-zinc-600">{description}</div> : null}
+        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">{title}</h1>
+        {description ? <div className="mt-2 text-sm text-zinc-600">{description}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
-  );
-}
-
-export function StatusBadge({ status }: { status: InvoiceStatus }) {
-  const posted = status === "posted";
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
-        posted
-          ? "bg-emerald-50 text-emerald-700 ring-emerald-600/20"
-          : "bg-amber-50 text-amber-800 ring-amber-600/30",
-      )}
-    >
-      {posted ? "Posted" : "Draft"}
-    </span>
   );
 }
 

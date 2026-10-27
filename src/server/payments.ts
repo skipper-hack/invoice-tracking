@@ -1,6 +1,6 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, isNull } from "drizzle-orm";
 import { getDb, type Db } from "@/db";
-import { invoicePayments } from "@/db/schema";
+import { invoicePayments, invoices } from "@/db/schema";
 import { todayIso } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { PaymentInput } from "@/lib/validation";
@@ -11,6 +11,17 @@ export type InvoicePayment = typeof invoicePayments.$inferSelect;
 export function listPayments(invoiceId: number, db: Db = getDb()): InvoicePayment[] {
   return db.select().from(invoicePayments)
     .where(eq(invoicePayments.invoiceId, invoiceId))
+    .orderBy(desc(invoicePayments.receivedOn), desc(invoicePayments.createdAt), desc(invoicePayments.id))
+    .all();
+}
+
+export function listPaymentActivity(db: Db = getDb()) {
+  return db.select({
+    ...getTableColumns(invoicePayments),
+    invoiceNumber: invoices.number,
+    clientName: invoices.clientName,
+  }).from(invoicePayments)
+    .innerJoin(invoices, eq(invoices.id, invoicePayments.invoiceId))
     .orderBy(desc(invoicePayments.receivedOn), desc(invoicePayments.createdAt), desc(invoicePayments.id))
     .all();
 }
