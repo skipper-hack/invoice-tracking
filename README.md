@@ -1,10 +1,13 @@
-# Invoice Generator
+# Simple Invoice
 
-A small self-hosted app for freelance software engineering, consulting and development work. You fill in an
-invoice, save it as a draft, review the PDF, post it (which numbers and locks it), then download or print it.
-It runs on Next.js with a local SQLite database, and ships with Docker Compose.
+A self-hosted invoicing app for freelancers. Draft, post and export invoices, then record incoming payments
+and track outstanding balances. Built with Next.js, React, TypeScript, Drizzle and SQLite.
 
-![Creating an invoice, saving it as a draft and posting it](docs/demo.gif)
+This portfolio project extends [MIT0101/Simple-Invoice](https://github.com/MIT0101/Simple-Invoice).
+The additions are payment tracking, an activity ledger, status filters and a redesigned responsive workspace.
+The original project and this extension are covered by the [MIT license](LICENSE).
+
+![Invoice overview with outstanding, received and overdue balances](docs/screenshots/portfolio-invoices.png)
 
 ## Features
 
@@ -13,33 +16,23 @@ It runs on Next.js with a local SQLite database, and ships with Docker Compose.
 - **Invoices**: client details, issue and due dates, currency, a short summary of the completed work, line items
   (service title, description, Google Drive link to the work-unit PDF, quantity, unit price) and notes. Totals
   are calculated automatically.
-- **Draft → Posted** workflow with automatic numbering. Posted invoices are locked; use *Reset to draft* to fix
-  one.
+- **Draft → Posted** workflow with automatic numbering. Reset a posted invoice to draft for corrections
+  when it has no active payment entries.
+- **Payment tracking** records full and partial payments with a date, method and optional reference.
+  Void a mistaken entry to restore its amount to the outstanding balance and keep it in the history.
+- **Payment overview** totals received, outstanding and overdue amounts separately for each currency.
+  Filter the invoice list by outstanding balance, overdue status, full payment or posting state.
+- **Payment activity** shows entries across all invoices, including voided entries, with links back to each invoice.
 - **PDF**: in-app preview, download and print, with clickable work links. Simple layout, no logo.
 - **Duplicate** an invoice to start the next one for the same client.
 
 ## Screenshots
 
-**Invoices**: drafts and posted invoices, filterable by status.
+The screenshots use fictional invoices and payments.
 
-![Invoice list](docs/screenshots/invoices.png)
+![A partially paid invoice with its remaining balance, payment form and payment history](docs/screenshots/portfolio-payments.png)
 
-**Invoice editor**: each line item has a service title, a description, a link to its work-unit PDF, a quantity
-and a unit price. The total updates as you type.
-
-![Line items in the invoice editor](docs/screenshots/invoice-editor.png)
-
-**Invoice page**: PDF preview with download, print, duplicate and post actions.
-
-![Posted invoice with its PDF preview](docs/screenshots/invoice-page.png)
-
-**Generated PDF**: what the client receives.
-
-<img src="docs/screenshots/invoice-pdf.png" alt="Generated invoice PDF" width="640">
-
-**Settings**: your details, payment details, signature and invoice defaults.
-
-![Settings page](docs/screenshots/settings.png)
+[Payment activity](docs/screenshots/portfolio-activity.png) · [Invoice editor](docs/screenshots/portfolio-editor.png) · [Mobile invoice overview](docs/screenshots/portfolio-mobile.png)
 
 ## Quick start (Docker)
 
@@ -62,10 +55,10 @@ automatically at startup.
 
 ## Local development
 
-Requires Node.js 22+ (Node 24 recommended).
+Use Node.js 24 LTS.
 
 ```bash
-npm install
+npm ci
 npm run dev          # http://localhost:3000, database at ./data/invoices.db
 npm test             # unit + integration tests (in-memory SQLite)
 npm run lint
@@ -92,8 +85,10 @@ Every variable is optional. Copy `.env.example` to `.env` to set them: `npm run 
 2. **Review**: the invoice page shows the PDF preview. Drafts can be edited or deleted.
 3. **Post**: assigns the invoice number and locks the invoice.
 4. **Download PDF / Print** from the invoice page.
-5. **Reset to draft** unlocks a posted invoice for corrections and keeps its number. **Duplicate** copies an
-   invoice into a new draft dated today.
+5. **Record payment** after receiving money. Enter the amount, date and method. The app updates the remaining
+   balance and rejects amounts above it. Payment entries are a manual ledger.
+6. **Void** a mistaken entry from payment history. **Reset to draft** unlocks a posted invoice with no active
+   entries and keeps its number. **Duplicate** copies an invoice into a new draft dated today.
 
 ### Invoice numbers
 
@@ -142,10 +137,10 @@ src/
   db/           Drizzle schema and SQLite connection (runs migrations on first use)
   lib/          pure helpers: money, dates, validation (Zod), invoice numbers, routes
   pdf/          the invoice PDF document (@react-pdf/renderer)
-  server/       data access for invoices and settings
+  server/       data access for invoices, payments and settings
   proxy.ts      optional HTTP Basic Auth
 drizzle/        generated SQL migrations
-docs/           README screenshots and demo GIF
+docs/           README screenshots
 ```
 
 ## Tech stack
