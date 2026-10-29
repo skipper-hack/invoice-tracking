@@ -9,7 +9,7 @@ type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 type ButtonSize = "sm" | "md";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "bg-brand text-white hover:bg-brand-hover",
@@ -53,7 +53,7 @@ export function ButtonLink({
 }
 
 const controlClasses =
-  "block min-h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 caret-brand placeholder:text-zinc-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-zinc-50 disabled:text-zinc-500 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500";
+  "block min-h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 caret-brand placeholder:text-zinc-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-zinc-50 disabled:text-zinc-500 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(controlClasses, className)} {...props} />;
@@ -99,16 +99,16 @@ export function Field({
   );
 }
 
-export function Card({ className, ...props }: ComponentProps<"section">) {
+export function FormSection({ className, ...props }: ComponentProps<"section">) {
   return (
     <section
-      className={cn("rounded-xl border border-zinc-200 bg-white p-5 sm:p-6", className)}
+      className={cn("border-t border-zinc-200 pt-5", className)}
       {...props}
     />
   );
 }
 
-export function CardTitle({ className, ...props }: ComponentProps<"h2">) {
+export function FormSectionTitle({ className, ...props }: ComponentProps<"h2">) {
   return <h2 className={cn("text-base font-semibold text-zinc-900", className)} {...props} />;
 }
 
@@ -122,9 +122,9 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-7">
       <div className="min-w-0">
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">{title}</h1>
         {description ? <div className="mt-2 text-sm text-zinc-600">{description}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

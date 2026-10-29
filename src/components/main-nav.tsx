@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Clock3, FilePenLine, Files, Settings2, Wallet } from "lucide-react";
 import { cn } from "@/components/ui";
 import { routes } from "@/lib/routes";
 
 const links = [
-  { key: "invoices", href: routes.invoices, label: "Invoices", Icon: Files },
-  { key: "payments", href: routes.payments, label: "Payments", Icon: Wallet },
-  { key: "overdue", href: `${routes.invoices}?status=overdue`, label: "Overdue", Icon: Clock3 },
-  { key: "draft", href: `${routes.invoices}?status=draft`, label: "Drafts", Icon: FilePenLine },
-  { key: "settings", href: routes.settings, label: "Settings", Icon: Settings2 },
+  { key: "invoices", href: routes.invoices, label: "Invoices" },
+  { key: "payments", href: routes.payments, label: "Payments" },
+  { key: "overdue", href: `${routes.invoices}?status=overdue`, label: "Overdue" },
+  { key: "draft", href: `${routes.invoices}?status=draft`, label: "Drafts" },
+  { key: "settings", href: routes.settings, label: "Settings" },
 ];
 
 export function MainNav() {
@@ -26,7 +25,7 @@ export function MainNav() {
 
 export function MainNavLinks({ activeKey }: { activeKey?: string }) {
   return (
-    <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-0.5 md:flex-col md:items-stretch md:gap-1">
+    <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-3 md:flex-col md:items-stretch md:gap-1">
       {links.map((link) => {
         const active = link.key === activeKey;
         return (
@@ -35,11 +34,13 @@ export function MainNavLinks({ activeKey }: { activeKey?: string }) {
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-sm font-medium transition-colors md:px-3",
-              active ? "bg-brand-soft text-brand-ink" : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
+              "-mb-px flex min-h-11 items-center border-b-2 text-sm transition-colors md:mb-0 md:min-h-9 md:border-b-0 md:px-2",
+              active
+                ? "border-brand font-semibold text-brand-ink md:bg-zinc-100"
+                : "border-transparent text-zinc-600 hover:text-zinc-900 md:hover:bg-zinc-100",
+              link.key === "settings" && "md:mt-3",
             )}
           >
-            <link.Icon size={17} strokeWidth={1.8} aria-hidden className="hidden md:block" />
             {link.label}
           </Link>
         );

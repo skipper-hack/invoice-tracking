@@ -11,7 +11,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { Alert, Button, Card, CardTitle, Field, Input, Select, Textarea } from "@/components/ui";
+import { Alert, Button, FormSection, FormSectionTitle, Field, Input, Select, Textarea } from "@/components/ui";
 import type { ActionResult } from "@/lib/action-result";
 import { COMMON_CURRENCIES } from "@/lib/currencies";
 import { MAX_SIGNATURE_BYTES, SIGNATURE_MIME_TYPES } from "@/lib/signature";
@@ -60,7 +60,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormInitial }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} className="max-w-4xl space-y-6">
       <SettingsFields key={initial.version} initial={initial} errors={errors} />
 
       {state ? (
@@ -84,8 +84,8 @@ function SettingsFields({ initial, errors }: { initial: SettingsFormInitial; err
 
   return (
     <>
-      <Card>
-        <CardTitle>Your details</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Your details</FormSectionTitle>
         <p className="mt-1 text-sm text-zinc-600">Shown in the “From” section of every invoice.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <TextField
@@ -156,10 +156,10 @@ function SettingsFields({ initial, errors }: { initial: SettingsFormInitial; err
             className="sm:col-span-2"
           />
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Payment details</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Payment details</FormSectionTitle>
         <div className="mt-5">
           <Field
             label="How clients can pay you"
@@ -178,18 +178,18 @@ function SettingsFields({ initial, errors }: { initial: SettingsFormInitial; err
             />
           </Field>
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Signature</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Signature</FormSectionTitle>
         <p className="mt-1 text-sm text-zinc-600">Printed at the bottom of every invoice.</p>
         <div className="mt-5">
           <SignatureField current={initial.signatureImage} error={errors.signature} />
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Invoice defaults</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Invoice defaults</FormSectionTitle>
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           <Field
             label="Default currency"
@@ -233,7 +233,7 @@ function SettingsFields({ initial, errors }: { initial: SettingsFormInitial; err
             inputMode="numeric"
           />
         </div>
-      </Card>
+      </FormSection>
     </>
   );
 }

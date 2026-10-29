@@ -5,8 +5,8 @@ import {
   Alert,
   Button,
   ButtonLink,
-  Card,
-  CardTitle,
+  FormSection,
+  FormSectionTitle,
   Field,
   Input,
   Select,
@@ -132,12 +132,12 @@ export function InvoiceForm({
   const totalCents = values.items.reduce((sum, item) => sum + previewAmountCents(item), 0);
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="max-w-4xl space-y-6">
       {formError ? <Alert ref={alertRef}>{formError}</Alert> : null}
 
-      <Card>
-        <CardTitle>Client</CardTitle>
-        <div className="mt-4 grid gap-4">
+      <FormSection>
+        <FormSectionTitle>Client</FormSectionTitle>
+        <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <Field
             label={<RequiredLabel>Client name</RequiredLabel>}
             htmlFor={fieldId("clientName")}
@@ -168,10 +168,10 @@ export function InvoiceForm({
             />
           </Field>
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Invoice details</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Invoice details</FormSectionTitle>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <Field
             label={<RequiredLabel>Issue date</RequiredLabel>}
@@ -212,10 +212,10 @@ export function InvoiceForm({
             </Select>
           </Field>
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Completed work</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Completed work</FormSectionTitle>
         <Field
           className="mt-4"
           label="Summary"
@@ -229,13 +229,13 @@ export function InvoiceForm({
             value={values.summary}
             onChange={(event) => setField("summary", event.target.value)}
             aria-invalid={invalid("summary")}
-            placeholder={"Built the reporting dashboard\nIntegrated the payment gateway"}
+            placeholder={"Designed the landing page\nPrepared handoff files"}
           />
         </Field>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Line items</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Line items</FormSectionTitle>
         <p className="mt-1 text-sm text-zinc-600">
           One line per unit of work: a short service title, a description and a link to its PDF.
         </p>
@@ -270,10 +270,10 @@ export function InvoiceForm({
             </span>
           </p>
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <CardTitle>Notes</CardTitle>
+      <FormSection>
+        <FormSectionTitle>Notes</FormSectionTitle>
         <Field
           className="mt-4"
           label="Notes for the client"
@@ -289,7 +289,7 @@ export function InvoiceForm({
             aria-invalid={invalid("notes")}
           />
         </Field>
-      </Card>
+      </FormSection>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         <ButtonLink href={cancelHref}>Cancel</ButtonLink>

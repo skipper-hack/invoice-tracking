@@ -2,28 +2,57 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --color-brand: #2257b2;
-  --color-brand-hover: #19478f;
-  --color-brand-ink: #1b478e;
-  --color-brand-soft: #eaf1ff;
-  --color-zinc-50: #f5f7fb;
-  --color-zinc-100: #edf1f7;
-  --color-zinc-200: #dce4ef;
-  --color-zinc-300: #c1ccdc;
-  --color-zinc-400: #64748b;
-  --color-zinc-500: #53637b;
-  --color-zinc-600: #475872;
-  --color-zinc-700: #3a4b64;
-  --color-zinc-800: #243650;
-  --color-zinc-900: #162640;
+  --color-brand: #254c66;
+  --color-brand-hover: #19394f;
+  --color-brand-ink: #254c66;
+  --color-zinc-50: #f7f7f4;
+  --color-zinc-100: #eeefea;
+  --color-zinc-200: #dedfd9;
+  --color-zinc-300: #c7cac2;
+  --color-zinc-400: #686e6a;
+  --color-zinc-500: #606763;
+  --color-zinc-600: #555d58;
+  --color-zinc-700: #444c47;
+  --color-zinc-800: #323935;
+  --color-zinc-900: #202723;
 }
 
 ::selection {
-  color: #162640;
-  background: #dbe8ff;
+  color: #202723;
+  background: #dce8ea;
 }
 
 :is(a, button, summary, [tabindex]):focus-visible {
-  outline: 2px solid #2257b2;
+  outline: 2px solid var(--color-brand);
   outline-offset: 3px;
+}
+
+@layer components {
+  .ledger-table {
+    @apply w-full table-fixed border-collapse border-y border-zinc-200 text-sm;
+  }
+
+  .ledger-table th {
+    @apply border-b border-zinc-200 px-2 py-2.5 text-xs font-medium text-zinc-600 sm:px-3;
+  }
+
+  .ledger-table td {
+    @apply px-2 py-3 sm:px-3;
+  }
+
+  .ledger-table :is(th, td):first-child {
+    padding-inline-start: 0;
+  }
+
+  .ledger-table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  .ledger-table tbody tr + tr {
+    @apply border-t border-zinc-100;
+  }
+
+  .ledger-table tbody tr:is(:hover, :focus-within) {
+    @apply bg-zinc-50;
+  }
 }

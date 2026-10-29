@@ -1,6 +1,5 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import type { ActionResult } from "@/lib/action-result";
@@ -69,30 +68,28 @@ export function PaymentPanel({
   }
 
   return (
-    <section aria-labelledby="payments-title" className="mb-8 rounded-xl border border-zinc-200 bg-white">
-      <div className="px-5 py-5 sm:px-6">
-        <h2 id="payments-title" className="text-lg font-semibold">Payments</h2>
-      </div>
+    <section aria-labelledby="payments-title" className="mb-8 border-y border-zinc-200">
+      <h2 id="payments-title" className="pt-4 text-base font-semibold">Payments</h2>
       {isDraft ? null : (
-        <dl className="grid grid-cols-3 gap-3 border-y border-zinc-200 bg-brand-soft px-4 py-4 sm:px-6">
+        <dl className="grid max-w-2xl grid-cols-3 gap-3 py-4 sm:gap-8">
           {([
-            ["Invoice total", totalCents],
-            ["Received", paidCents],
             ["Balance due", balanceCents],
+            ["Received", paidCents],
+            ["Invoice total", totalCents],
           ] as const).map(([label, cents]) => (
             <div key={label} className="min-w-0">
-              <dt className="text-xs font-medium text-brand-ink sm:text-sm">{label}</dt>
-              <dd className="mt-1 text-base font-semibold wrap-anywhere tabular-nums sm:text-xl">
-                {formatMoney(cents, currency)}
+              <dt className="text-xs font-medium text-zinc-600 sm:text-sm">{label}</dt>
+              <dd className="mt-0.5 text-sm font-semibold wrap-anywhere tabular-nums sm:text-lg">
+                {formatMoney(cents, currency).replaceAll("\u00a0", " ")}
               </dd>
             </div>
           ))}
         </dl>
       )}
 
-      <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-2 xl:gap-9">
+      <div className="grid gap-6 border-t border-zinc-100 py-5 lg:grid-cols-2 lg:gap-10">
         {result?.message ? (
-          <Alert tone={result.ok ? "success" : "error"} className="xl:col-span-2">{result.message}</Alert>
+          <Alert tone={result.ok ? "success" : "error"} className="lg:col-span-2">{result.message}</Alert>
         ) : null}
         {isDraft ? null : (
           <div className="min-w-0">
@@ -107,12 +104,6 @@ export function PaymentPanel({
                       aria-invalid={!!fieldErrors?.amount}
                       aria-describedby={fieldErrors?.amount ? "payment-amount-description" : undefined}
                     />
-                    <button
-                      type="button" className="mt-1 rounded-sm text-xs font-medium text-brand-ink hover:underline disabled:opacity-50"
-                      onClick={() => setAmount(centsToInputValue(balanceCents))}
-                    >
-                      Use full balance
-                    </button>
                   </Field>
                   <Field label="Date received" htmlFor="payment-date" error={fieldErrors?.receivedOn}>
                     <Input
@@ -136,9 +127,18 @@ export function PaymentPanel({
                     />
                   </Field>
                 </fieldset>
-                <Button type="submit" disabled={pending || confirmation !== null}>
-                  {pending && !confirmation ? "Recording…" : "Record payment"}
-                </Button>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Button type="submit" disabled={pending || confirmation !== null}>
+                    {pending && !confirmation ? "Recording…" : "Record payment"}
+                  </Button>
+                  <Button
+                    variant="ghost" disabled={pending || confirmation !== null}
+                    className="px-2 hover:underline"
+                    onClick={() => setAmount(centsToInputValue(balanceCents))}
+                  >
+                    Use full balance
+                  </Button>
+                </div>
               </form>
             ) : <p className="text-sm text-zinc-600">This invoice has no remaining balance.</p>}
           </div>
@@ -167,7 +167,7 @@ export function PaymentPanel({
                         aria-label={`Void payment of ${formatMoney(payment.amountCents, payment.currency)} received ${formatDate(payment.receivedOn)}`}
                         onClick={() => { setResult(null); setConfirmation(payment.id); }}
                       >
-                        <RotateCcw size={14} aria-hidden /> Void
+                        Void
                       </Button>
                     )}
                   </div>

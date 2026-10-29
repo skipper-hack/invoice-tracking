@@ -77,7 +77,7 @@ export default async function InvoicePage({ params }: Props) {
       )}
       <section aria-labelledby="invoice-document-title">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="invoice-document-title" className="text-lg font-semibold">Invoice document</h2>
+          <h2 id="invoice-document-title" className="text-base font-semibold">Invoice document</h2>
           <InvoiceActions invoiceId={invoice.id} status={invoice.status} canReset={payment.paidCents === 0}>
             {isDraft ? <ButtonLink href={routes.editInvoice(invoice.id)}>Edit</ButtonLink> : null}
             <InvoicePdfButtons invoiceId={invoice.id} version={version} />

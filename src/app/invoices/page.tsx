@@ -1,4 +1,3 @@
-import { ArrowDownLeft, ArrowRight, Clock3, Plus, ReceiptText, Wallet } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ButtonLink, PageHeader, cn } from "@/components/ui";
@@ -24,9 +23,9 @@ const filters = [
 ] as const;
 
 const overview = [
-  { key: "outstanding", label: "Outstanding", Icon: Wallet },
-  { key: "received", label: "Received", Icon: ArrowDownLeft },
-  { key: "overdue", label: "Overdue", Icon: Clock3 },
+  { key: "outstanding", label: "Outstanding" },
+  { key: "overdue", label: "Overdue" },
+  { key: "received", label: "Received" },
 ] as const;
 
 const headings = [
@@ -41,6 +40,7 @@ const headings = [
 export default async function InvoicesPage({ searchParams }: Props) {
   const { status } = await searchParams;
   const filter = filters.find(({ value }) => value === status)?.value ?? "all";
+  const title = filter === "draft" ? "Draft invoices" : filter === "overdue" ? "Overdue invoices" : "Invoices";
   await connection();
   const today = todayIso();
   const invoices = getDb().transaction((tx) => listInvoices({}, tx)).map((invoice) => ({
@@ -80,34 +80,27 @@ export default async function InvoicesPage({ searchParams }: Props) {
   return (
     <>
       <PageHeader
-        title="Invoices"
-        description="Manage invoices, record payments and see what’s still due."
+        title={title}
         actions={
           <ButtonLink href={routes.newInvoice} variant="primary">
-            <Plus size={17} aria-hidden /> New invoice
+            New invoice
           </ButtonLink>
         }
       />
 
       {settings.fullName ? null : <SettingsReminder />}
 
-      <section aria-label="Payment overview" className="mb-7 overflow-hidden rounded-xl border border-zinc-200 bg-white sm:mb-8">
-        <h2 className="border-b border-zinc-100 px-4 py-3.5 text-sm font-semibold sm:px-5">Payment overview</h2>
-        <dl className="grid gap-px bg-zinc-100 sm:grid-cols-3">
-          {overview.map(({ key, label, Icon }) => (
-            <div key={key} className="relative min-w-0 bg-white py-3 pr-4 pl-15 sm:py-4 sm:pr-5 sm:pl-17">
-              <dt className="text-sm font-medium text-zinc-600">
-                <span className={cn(
-                  "absolute top-3 left-4 grid size-8 place-items-center rounded-lg sm:top-4 sm:left-5 sm:size-9",
-                  key === "overdue" ? "bg-red-50 text-red-800" : "bg-brand-soft text-brand-ink",
-                )}>
-                  <Icon size={17} strokeWidth={1.8} aria-hidden />
-                </span>
-                {label}
-              </dt>
+      <section aria-label="Payment overview" className="mb-5 border-y border-zinc-200 py-3.5 sm:mb-6 sm:py-4">
+        <dl className="grid max-w-2xl grid-cols-3 gap-x-3 sm:gap-x-8">
+          {overview.map(({ key, label }) => (
+            <div key={key} className="min-w-0">
+              <dt className="text-xs font-medium text-zinc-600 sm:text-sm">{label}</dt>
               {currencies.map(([currency, amounts]) => (
-                <dd key={currency} className="text-base font-semibold wrap-anywhere tabular-nums sm:text-lg">
-                  {formatMoney(amounts[key], currency)}
+                <dd key={currency} className={cn(
+                  "mt-0.5 text-sm font-semibold wrap-anywhere tabular-nums sm:text-lg",
+                  key === "overdue" && amounts[key] > 0 && "text-red-800",
+                )}>
+                  {formatMoney(amounts[key], currency).replaceAll("\u00a0", " ")}
                 </dd>
               ))}
             </div>
@@ -115,28 +108,32 @@ export default async function InvoicesPage({ searchParams }: Props) {
         </dl>
       </section>
 
-      <section aria-label="Invoice register" className="rounded-xl border border-zinc-200 bg-white">
-        <nav aria-label="Filter invoices" className="flex flex-wrap gap-x-5 gap-y-0 border-b border-zinc-200 px-4 sm:px-5">
-          {filters.map(({ value, label }) => (
-            <Link
-              key={value}
-              href={value === "all" ? routes.invoices : `${routes.invoices}?status=${value}`}
-              aria-current={filter === value ? "page" : undefined}
-              className={cn(
-                "-mb-px flex min-h-12 items-center border-b-2 px-0.5 text-sm font-medium transition-colors",
-                filter === value
-                  ? "border-brand text-brand-ink"
-                  : "border-transparent text-zinc-600 hover:text-zinc-900",
-              )}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+      <section aria-label="Invoice register">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <nav aria-label="Filter invoices" className="flex flex-wrap gap-x-4 sm:gap-x-6">
+            {filters.filter(({ value }) => value !== "overdue" && value !== "draft").map(({ value, label }) => (
+              <Link
+                key={value}
+                href={value === "all" ? routes.invoices : `${routes.invoices}?status=${value}`}
+                aria-current={filter === value ? "page" : undefined}
+                className={cn(
+                  "relative -mb-px flex min-h-11 items-center border-b-2 text-sm transition-colors",
+                  filter === value
+                    ? "border-brand font-semibold text-brand-ink"
+                    : "border-transparent text-zinc-600 hover:text-zinc-900",
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <p className="hidden text-xs text-zinc-600 tabular-nums sm:block">
+            {visibleInvoices.length} {visibleInvoices.length === 1 ? "invoice" : "invoices"}
+          </p>
+        </div>
 
         {visibleInvoices.length === 0 ? (
-          <div className="px-5 py-12 text-center">
-            <ReceiptText size={28} strokeWidth={1.5} className="mx-auto mb-3 text-brand" aria-hidden />
+          <div className="border-t border-zinc-200 py-8">
             <p className="font-semibold">{invoices.length ? "No invoices match this filter" : "No invoices yet"}</p>
             <p className="mt-1 text-sm text-zinc-600">
               {invoices.length ? "Choose another filter to see more invoices." : "Create a draft to start billing a client."}
@@ -146,21 +143,21 @@ export default async function InvoicesPage({ searchParams }: Props) {
             </ButtonLink>
           </div>
         ) : (
-          <table className="w-full table-fixed border-collapse text-sm">
-            <thead className="bg-zinc-50 text-left text-xs text-zinc-600">
+          <table className="ledger-table">
+            <thead className="text-left">
               <tr>
                 {headings.map(({ label, width }) => (
-                  <th scope="col" key={label} className={cn("px-2 py-3 font-medium first:pl-4 last:pr-4 sm:px-3 sm:first:pl-5 sm:last:pr-5", width)}>
+                  <th scope="col" key={label} className={width}>
                     {label}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody>
               {visibleInvoices.map((invoice) => (
-                <tr key={invoice.id} className="transition-colors hover:bg-zinc-50">
-                  <td className="px-2 py-3.5 pl-4 sm:px-3 sm:pl-5">
-                    <Link href={routes.invoice(invoice.id)} className="block rounded-sm font-semibold wrap-anywhere text-zinc-900 hover:text-brand-ink hover:underline">
+                <tr key={invoice.id}>
+                  <td>
+                    <Link href={routes.invoice(invoice.id)} className="inline-block rounded-sm font-medium wrap-anywhere hover:text-brand-ink hover:underline">
                       {invoice.clientName}
                       <span className="sr-only">, {invoice.number ?? "draft invoice"}</span>
                     </Link>
@@ -168,18 +165,18 @@ export default async function InvoicesPage({ searchParams }: Props) {
                       {invoice.number ?? "Unnumbered"}
                     </span>
                   </td>
-                  <td className="hidden px-3 py-3.5 wrap-anywhere lg:table-cell">
-                    <span className="font-medium">{invoice.number ?? "Unnumbered"}</span>
+                  <td className="hidden wrap-anywhere lg:table-cell">
+                    <span>{invoice.number ?? "Unnumbered"}</span>
                     <span className="mt-0.5 block text-xs text-zinc-600">{formatDate(invoice.issueDate)}</span>
                   </td>
-                  <td className={cn("hidden px-3 py-3.5 xl:table-cell", invoice.payment.isOverdue ? "text-red-800" : "text-zinc-600")}>
+                  <td className={cn("hidden xl:table-cell", invoice.payment.isOverdue ? "text-red-800" : "text-zinc-600")}>
                     {invoice.dueDate ? formatDate(invoice.dueDate) : "—"}
                   </td>
-                  <td className="px-2 py-3.5 sm:px-3"><PaymentBadge {...invoice.payment} /></td>
-                  <td className="hidden px-3 py-3.5 text-right wrap-anywhere text-zinc-600 tabular-nums sm:table-cell">
+                  <td><PaymentBadge {...invoice.payment} /></td>
+                  <td className="hidden text-right wrap-anywhere text-zinc-600 tabular-nums sm:table-cell">
                     {formatMoney(invoice.totalCents, invoice.currency).replaceAll("\u00a0", " ")}
                   </td>
-                  <td className="px-2 py-3.5 pr-4 text-right font-medium wrap-anywhere tabular-nums sm:px-3 sm:pr-5">
+                  <td className="text-right font-medium wrap-anywhere tabular-nums">
                     {invoice.status === "draft" ? "—" : formatMoney(invoice.payment.balanceCents, invoice.currency).replaceAll("\u00a0", " ")}
                   </td>
                 </tr>
@@ -187,14 +184,6 @@ export default async function InvoicesPage({ searchParams }: Props) {
             </tbody>
           </table>
         )}
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-t border-zinc-200 px-4 text-xs text-zinc-600 sm:px-5">
-          <span>{visibleInvoices.length} {visibleInvoices.length === 1 ? "invoice" : "invoices"}</span>
-          {filter === "all" && visibleInvoices.length > 0 ? (
-            <Link href={`${routes.invoices}?status=outstanding`} className="inline-flex items-center gap-1.5 rounded-sm py-2 font-medium text-brand-ink hover:underline">
-              View outstanding <ArrowRight size={14} aria-hidden />
-            </Link>
-          ) : null}
-        </div>
       </section>
     </>
   );
