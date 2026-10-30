@@ -38,7 +38,6 @@ export function MainNavLinks({ activeKey }: { activeKey?: string }) {
               active
                 ? "border-brand font-semibold text-brand-ink md:bg-zinc-100"
                 : "border-transparent text-zinc-600 hover:text-zinc-900 md:hover:bg-zinc-100",
-              link.key === "settings" && "md:mt-3",
             )}
           >
             {link.label}
