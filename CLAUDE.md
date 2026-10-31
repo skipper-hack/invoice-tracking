@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Invoice Generator
+# invoice-tracking
 
 Single-user app for freelance invoices: Settings (profile, payment details, signature) → draft invoice →
 post (numbers + locks it) → PDF preview / download / print. See README.md for usage and Docker.

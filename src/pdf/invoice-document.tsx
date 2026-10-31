@@ -193,8 +193,8 @@ export function InvoiceDocument({ invoice, settings }: InvoiceDocumentProps) {
       title={invoice.number ?? "Draft invoice"}
       author={settings.fullName || undefined}
       subject={`Invoice for ${invoice.clientName}`}
-      creator="Invoice Generator"
-      producer="Invoice Generator"
+      creator="invoice-tracking"
+      producer="invoice-tracking"
       language="en"
     >
       <Page size="A4" style={styles.page}>

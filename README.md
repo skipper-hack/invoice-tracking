@@ -1,4 +1,4 @@
-# Simple Invoice
+# invoice-tracking
 
 A self-hosted invoicing app for freelancers. Draft, post and export invoices, then record incoming payments
 and track outstanding balances. Built with Next.js, React, TypeScript, Drizzle and SQLite.
